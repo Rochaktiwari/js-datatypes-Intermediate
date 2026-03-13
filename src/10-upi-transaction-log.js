@@ -47,5 +47,81 @@
  *   //      frequentContact: "Swiggy", allAbove100: false, hasLargeTransaction: true }
  */
 export function analyzeUPITransactions(transactions) {
-  // Your code here
+  if (!Array.isArray(transactions) || transactions.length === 0) {
+    return null;
+  }
+
+  const validTransactions = transactions.filter(
+    (txn) =>
+      typeof txn.amount === "number" &&
+      txn.amount > 0 &&
+      (txn.type === "credit" || txn.type === "debit"),
+  );
+
+  if (validTransactions.length === 0) {
+    return null;
+  }
+
+  const totalCredit = validTransactions
+    .filter((txn) => txn.type === "credit")
+    .reduce((sum, txn) => sum + txn.amount, 0);
+
+  const totalDebit = validTransactions
+    .filter((txn) => txn.type === "debit")
+    .reduce((sum, txn) => sum + txn.amount, 0);
+
+  const netBalance = totalCredit - totalDebit;
+
+  const transactionCount = validTransactions.length;
+
+  const totalAmount = validTransactions.reduce(
+    (sum, txn) => sum + txn.amount,
+    0,
+  );
+
+  const avgTransaction = Math.round(totalAmount / transactionCount);
+
+  const highestTransaction = validTransactions.reduce((max, curr) =>
+    curr.amount > max.amount ? curr : max,
+  );
+
+  const categoryBreakdown = validTransactions.reduce((acc, txn) => {
+    acc[txn.category] = (acc[txn.category] || 0) + txn.amount;
+    return acc;
+  }, {});
+
+  const contactCount = {};
+  validTransactions.forEach((txn) => {
+    contactCount[txn.to] = (contactCount[txn.to] || 0) + 1;
+  });
+
+  let frequentContact = null;
+  let maxCount = 0;
+
+  for (let txn of validTransactions) {
+    const count = contactCount[txn.to];
+    if (count > maxCount) {
+      maxCount = count;
+      frequentContact = txn.to;
+    }
+  }
+
+  const allAbove100 = validTransactions.every((txn) => txn.amount > 100);
+
+  const hasLargeTransaction = validTransactions.some(
+    (txn) => txn.amount >= 5000,
+  );
+
+  return {
+    totalCredit,
+    totalDebit,
+    netBalance,
+    transactionCount,
+    avgTransaction,
+    highestTransaction,
+    categoryBreakdown,
+    frequentContact,
+    allAbove100,
+    hasLargeTransaction,
+  };
 }

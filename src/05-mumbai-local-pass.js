@@ -41,6 +41,45 @@
  *   generateLocalPass(null)
  *   // => "INVALID PASS"
  */
+
+/**
+ * Mumbai Local Train Pass Generator
+ */
 export function generateLocalPass(passenger) {
-  // Your code here
+  // 1. Basic Validation: Check if object exists and isn't null
+  if (!passenger || typeof passenger !== "object") {
+    return "INVALID PASS";
+  }
+
+  const { name, from, to, classType } = passenger;
+
+  // 2. Field Validation: Check for missing or empty strings
+  if (!name || !from || !to || !classType) {
+    return "INVALID PASS";
+  }
+
+  // 3. Class Validation (case-insensitive)
+  const normalizedClass = classType.toLowerCase();
+  if (normalizedClass !== "first" && normalizedClass !== "second") {
+    return "INVALID PASS";
+  }
+
+  // 4. Helper for Title Case (e.g., "dadar" -> "Dadar")
+  const toTitleCase = (str) =>
+    str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
+
+  // 5. Generate Pass ID (First char of class + First 3 of 'from' + First 3 of 'to')
+  const passID =
+    normalizedClass.charAt(0).toUpperCase() +
+    from.slice(0, 3).toUpperCase() +
+    to.slice(0, 3).toUpperCase();
+
+  // 6. Return Formatted String using Template Literals
+  return `MUMBAI LOCAL PASS
+---
+Name: ${name.toUpperCase()}
+From: ${toTitleCase(from)}
+To: ${toTitleCase(to)}
+Class: ${normalizedClass.toUpperCase()}
+Pass ID: ${passID}`;
 }

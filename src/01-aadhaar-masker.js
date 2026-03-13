@@ -28,5 +28,15 @@
  *   // => "INVALID"
  */
 export function maskAadhaar(aadhaarNumber) {
-  // Your code here
+  if (typeof aadhaarNumber !== "string") {
+    return "INVALID";
+  }
+  if (aadhaarNumber.length !== 12) {
+    return "INVALID";
+  }
+  if (!/^\d+$/.test(aadhaarNumber)) {
+    return "INVALID";
+  }
+  const lastFour = aadhaarNumber.slice(-4);
+  return `XXXX-XXXX-${lastFour}`;
 }
